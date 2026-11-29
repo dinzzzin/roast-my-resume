@@ -123,3 +123,19 @@ def test_value_is_the_measurement_not_the_issue_count():
     text = "Led " + "a long bullet about growth " * 9 + "in 2024"
     f = analyze_bullets([text]).findings[0]
     assert f.metric == "too_long" and f.value == len(text.split())
+
+
+def test_wrapped_line_containing_a_year_stays_in_the_bullet():
+    """Found by the resume eval: 'adopted in Q3 2024' on a wrapped line was mistaken
+    for a company/date header, cutting the bullet short."""
+    pdf = make_pdf([
+        (40, "EXPERIENCE"),
+        (40, "Atlas Logistics - Analyst                Dallas, TX | 01/2024 - 12/2024"),
+        (45, "• Analyzed shipment delays across 12 warehouses and built a weekly dashboard"),
+        (55, "for the operations team, then recommended a carrier scorecard that was"),
+        (55, "adopted by leadership in Q3 2024"),
+        (45, "• Cut fuel spend 8% by rerouting 40 weekly trips"),
+    ])
+    bullets, _ = bullets_of(pdf)
+    assert len(bullets) == 2 and bullets[0].lines == 3
+    assert bullets[0].text.endswith("Q3 2024")

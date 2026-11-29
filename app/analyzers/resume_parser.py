@@ -135,7 +135,11 @@ def heading_section(text: str) -> str | None:
 
 
 def _looks_like_entry_header(text: str) -> bool:
-    return bool(DATE_RE.search(text)) and not BULLET_RE.match(text)
+    """A date near the end of a line that is not a sentence: "Acme - Analyst  2023 - 2024"."""
+    if BULLET_RE.match(text) or text.rstrip().endswith("."):
+        return False
+    dates = list(DATE_RE.finditer(text))
+    return bool(dates) and dates[-1].end() >= len(text.rstrip()) * 0.6
 
 
 def lines_to_bullets(lines: list[dict]) -> tuple[list[Bullet], set[str]]:
@@ -165,7 +169,8 @@ def lines_to_bullets(lines: list[dict]) -> tuple[list[Bullet], set[str]]:
             current_x0 = x0
             bullets.append(current)
             continue
-        if _looks_like_entry_header(text):
+        indented = has_symbols and current is not None and x0 > current_x0 + 2
+        if _looks_like_entry_header(text) and not indented:
             current = None
             continue
         if current is not None and _is_continuation(current, text, x0, current_x0, has_symbols):

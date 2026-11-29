@@ -18,7 +18,11 @@ SYSTEM = {
 
 
 def _rewrite_one(finding: Finding, source_type: str) -> MercyItem:
-    validate = validate_code if source_type == "code" else validate_bullet
+    if source_type == "code":
+        validate = validate_code
+    else:  # resume: also check the rewrite against the original's numbers
+        def validate(text: str) -> tuple[bool, str]:
+            return validate_bullet(text, finding.snippet)
     guidelines = retrieve(f"{finding.metric}: {finding.detail}", source_type, top_k=2)
     messages = [
         {"role": "system", "content": SYSTEM[source_type]},

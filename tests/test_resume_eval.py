@@ -59,3 +59,18 @@ def test_benchmark_pdfs_match_labels():
         expected, found = match_findings(findings, label["bullets"])
         expected |= {(-1, m) for m in label.get("resume_level", [])}
         assert expected <= found, f"{name} missed {expected - found}"
+
+
+def test_mercy_validator_rejects_invented_and_dropped_numbers():
+    """Found by the first live resume eval: 2/17 rewrites invented a number ('5')
+    and 3/8 dropped original figures. The validator now sends both back for a retry."""
+    from app.mercy.validate import validate_bullet
+    original = "Delivered various analyses for several clients"
+    ok, err = validate_bullet("Delivered 5 pricing analyses for retail clients", original)
+    assert not ok and "invented numbers 5" in err
+    assert validate_bullet("Delivered [N] pricing analyses for retail clients", original)[0]
+    original = "Found a 22-point retention gap (29% vs. 7%) between paid and organic users"
+    ok, err = validate_bullet("Found a 22-point retention gap between paid and organic users",
+                              original)
+    assert not ok and "dropped the original numbers 29, 7" in err
+    assert validate_bullet("Found a 22-point retention gap between paid and organic users")[0]

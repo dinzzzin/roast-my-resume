@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 .venv/
 data/index/
+resume.pdf
+resume_analysis.json

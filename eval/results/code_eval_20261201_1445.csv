@@ -1,0 +1,5 @@
+sample,expected,found,caught,valid,equivalent,attempts,cases,resolved,unresolved,mercy_seconds,nesting_before,complexity_before,length_before,nesting_after,complexity_after,length_after,note,error
+01_deep_nesting,nesting_depth,nesting_depth,True,True,True,1,12,nesting_depth,,8.0,6,7,10,2,6,23,,
+07_mutable_default,nesting_depth,nesting_depth,True,True,True,1,12,nesting_depth,,4.5,5,6,8,3,7,13,"state changed: calling twice with default arguments, the original returned ['python', 'ai', 'machine learning', 'data'] on the second call but the rewrite returned ['data'] (shared state in a default argument was removed or added)",
+10_dict_access,nesting_depth,nesting_depth,True,True,True,1,11,nesting_depth,,6.3,5,6,12,2,6,19,,
+12_module_import,nesting_depth,"naming, nesting_depth",True,True,,2,0,nesting_depth,naming,3.6,5,6,10,2,6,16,not tested: depends on code outside the snippet (math),

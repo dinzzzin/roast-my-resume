@@ -1,0 +1,164 @@
+{
+ "meta": {
+  "when": "2026-12-01 14:45",
+  "api": "http://localhost:8000",
+  "model": "openai/gpt-oss-120b"
+ },
+ "rows": [
+  {
+   "sample": "01_deep_nesting",
+   "expected": "nesting_depth",
+   "found": "nesting_depth",
+   "caught": true,
+   "false_alarm": null,
+   "extra": "",
+   "mercy_seconds": 8.0,
+   "items": [
+    {
+     "valid": true,
+     "equivalent": true,
+     "attempts": 1,
+     "cases": 12,
+     "note": "",
+     "before": {
+      "nesting": 6,
+      "complexity": 7,
+      "length": 10
+     },
+     "revised": "def validate_orders(orders, min_total):\n    \"\"\"Return a list of order IDs that satisfy all validation rules.\n\n    The function skips any order that:\n    * is ``None`` or falsy,\n    * lacks an ``items`` list or has an empty one,\n    * has a ``total`` lower than ``min_total`` (missing ``total`` defaults to ``0``),\n    * is marked as ``\"cancelled\"``.\n    The remaining orders have their ``id`` collected.\n    \"\"\"\n    valid = []\n    for order in orders:\n        if not order:\n            continue\n        items = order.get(\"items\")\n        if not items:\n            continue\n        if order.get(\"total\", 0) < min_total:\n            continue\n        if order.get(\"status\") == \"cancelled\":\n            continue\n        valid.append(order[\"id\"])\n    return valid",
+     "explanation": "The original code used six nested ``if`` statements, making the logic hard to follow. The refactor introduces guard\u2011clauses that immediately ``continue`` the loop when a condition fails, flattening the structure to a single level of indentation. Dictionary access is kept consistent with the original behavior: ``order.get(\"items\")`` safely returns ``None`` when the key is missing, and ``order[\"id\"]`` is left as a direct lookup because the original code would raise ``KeyError`` if ``id`` were absent. No functional changes were introduced; the same orders are considered valid, and error handling remains identical.",
+     "mismatches": [],
+     "targeted": [
+      "nesting_depth"
+     ],
+     "after": {
+      "nesting": 2,
+      "complexity": 6,
+      "length": 23
+     },
+     "resolved": [
+      "nesting_depth"
+     ],
+     "unresolved": []
+    }
+   ]
+  },
+  {
+   "sample": "07_mutable_default",
+   "expected": "nesting_depth",
+   "found": "nesting_depth",
+   "caught": true,
+   "false_alarm": null,
+   "extra": "",
+   "mercy_seconds": 4.5,
+   "items": [
+    {
+     "valid": true,
+     "equivalent": true,
+     "attempts": 1,
+     "cases": 12,
+     "note": "state changed: calling twice with default arguments, the original returned ['python', 'ai', 'machine learning', 'data'] on the second call but the rewrite returned ['data'] (shared state in a default argument was removed or added)",
+     "before": {
+      "nesting": 5,
+      "complexity": 6,
+      "length": 8
+     },
+     "revised": "def collect_tags(posts, seen=None):\n    if seen is None:\n        seen = []\n    for post in posts:\n        if not post:\n            continue\n        for tag in post.get('tags', []):\n            if not tag:\n                continue\n            tag_lc = tag.lower()\n            if tag_lc not in seen:\n                seen.append(tag_lc)\n    return seen",
+     "explanation": "Refactored to eliminate the five\u2011level nesting by using guard clauses (`continue`) for failure cases. Replaced the mutable default argument `seen=[]` with `seen=None` to avoid shared state across calls. Used `dict.get('tags', [])` to safely handle missing \"tags\" keys. The core behavior\u2014collecting unique lower\u2011cased tags from non\u2011empty posts\u2014remains unchanged.",
+     "mismatches": [],
+     "targeted": [
+      "nesting_depth"
+     ],
+     "after": {
+      "nesting": 3,
+      "complexity": 7,
+      "length": 13
+     },
+     "resolved": [
+      "nesting_depth"
+     ],
+     "unresolved": []
+    }
+   ]
+  },
+  {
+   "sample": "10_dict_access",
+   "expected": "nesting_depth",
+   "found": "nesting_depth",
+   "caught": true,
+   "false_alarm": null,
+   "extra": "",
+   "mercy_seconds": 6.3,
+   "items": [
+    {
+     "valid": true,
+     "equivalent": true,
+     "attempts": 1,
+     "cases": 11,
+     "note": "",
+     "before": {
+      "nesting": 5,
+      "complexity": 6,
+      "length": 12
+     },
+     "revised": "def user_emails(users, domain):\n    emails = []\n    for user in users:\n        # Guard: skip inactive users\n        if not user.get('active'):\n            continue\n        # Guard: skip if contact info is missing\n        contact = user.get('contact')\n        if not contact:\n            continue\n        # Guard: skip if email is missing\n        email = contact.get('email')\n        if not email:\n            continue\n        # Guard: skip if email does not end with the required domain\n        if not email.endswith(domain):\n            continue\n        emails.append(email.lower())\n    return emails",
+     "explanation": "The refactor removes the deep 5\u2011level nesting by using guard clauses (`continue`) for each failure case. Missing keys are accessed with `dict.get`, which safely returns ``None`` when a key is absent, matching the original behavior of silently skipping those users (the original caught ``KeyError`` and did nothing). The core logic\u2014checking ``active``, presence of ``contact`` and ``email``, domain match, and lower\u2011casing the email\u2014is now at a single indentation level, improving readability while preserving the function's output.",
+     "mismatches": [],
+     "targeted": [
+      "nesting_depth"
+     ],
+     "after": {
+      "nesting": 2,
+      "complexity": 6,
+      "length": 19
+     },
+     "resolved": [
+      "nesting_depth"
+     ],
+     "unresolved": []
+    }
+   ]
+  },
+  {
+   "sample": "12_module_import",
+   "expected": "nesting_depth",
+   "found": "naming, nesting_depth",
+   "caught": true,
+   "false_alarm": null,
+   "extra": "naming",
+   "mercy_seconds": 3.6,
+   "items": [
+    {
+     "valid": true,
+     "equivalent": null,
+     "attempts": 2,
+     "cases": 0,
+     "note": "not tested: depends on code outside the snippet (math)",
+     "before": {
+      "nesting": 5,
+      "complexity": 6,
+      "length": 10
+     },
+     "revised": "import math\n\ndef nearest_points(points, origin, radius):\n    \"\"\"Return a list of unique points that lie within *radius* of *origin*.\n    Skips None entries, entries not of length 2, points outside the radius,\n    and duplicates.\n    \"\"\"\n    found = []\n    for p in points:\n        if p is None or len(p) != 2:\n            continue\n        d = math.hypot(p[0] - origin[0], p[1] - origin[1])\n        if d > radius:\n            continue\n        if p in found:\n            continue\n        found.append(p)\n    return found",
+     "explanation": "Flattened the five\u2011level nesting by using guard\u2011clauses (`continue`) for each failure case. This keeps the main logic at a single indentation level, improving readability. The behavior is unchanged: None values, non\u20112\u2011element points, points outside the radius, and duplicate points are all ignored, and valid points are returned in the order they first appear.",
+     "mismatches": [],
+     "targeted": [
+      "naming",
+      "nesting_depth"
+     ],
+     "after": {
+      "nesting": 2,
+      "complexity": 6,
+      "length": 16
+     },
+     "resolved": [
+      "nesting_depth"
+     ],
+     "unresolved": [
+      "naming"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+sample,persona,kind,text,revised,grounded,attacks,valid,attempts,invented,dropped,placeholder,error
+07_two_column,gordon_ramsay,roast,"""Helped with email campaigns""—BLAND! A four-word garnish that leaves the plate empty; swap ""Helped"" for a sizzle like ""Launched"" and sprinkle a metric [X%] or [N] for flavor.",,True,,,,,,,
+07_two_column,gordon_ramsay,roast,"""Responsible for social media posting""—TASTELESS! That five-word dump needs a hot verb like ""Orchestrated"" or ""Drove"" and a dash of reach numbers [X%] to make it edible.",,True,,,,,,,
+07_two_column,gordon_ramsay,mercy,Helped with email campaigns,"Coordinated email campaigns, reaching [X] recipients and increasing open rates by [Y%].",,,True,1,,,True,
+07_two_column,gordon_ramsay,mercy,Responsible for social media posting,"Managed daily social media posting, reaching [N] followers and increasing engagement by [X%].",,,True,1,,,True,

@@ -43,12 +43,53 @@ def model_name() -> str:
 
 def chat(messages: list[dict], temperature: float = 0.7, max_tokens: int = 4000,
          json_mode: bool = False) -> str:
-    kwargs = {"response_format": {"type": "json_object"}} if json_mode else {}
-    resp = _client().chat.completions.create(
-        model=model_name(), messages=messages, temperature=temperature,
-        max_tokens=max_tokens, **kwargs,
-    )
-    return resp.choices[0].message.content or ""
+    """Return the model's text. In JSON mode, recover from Groq's 'Failed to generate JSON'.
+
+    With response_format=json_object, Groq validates the output itself and rejects the
+    whole request (400, json_validate_failed) if it doesn't parse, attaching the model's
+    attempt as `failed_generation`. That text is often nearly valid, so: (1) try to
+    salvage it with extract_json, (2) retry in JSON mode, (3) retry once without JSON
+    mode and let the caller's extract_json parse the plain reply.
+    """
+    from openai import BadRequestError
+
+    attempts = [json_mode, json_mode, False] if json_mode else [False]
+    last_error: Exception | None = None
+    for use_json in attempts:
+        kwargs = {"response_format": {"type": "json_object"}} if use_json else {}
+        try:
+            resp = _client().chat.completions.create(
+                model=model_name(), messages=messages, temperature=temperature,
+                max_tokens=max_tokens, **kwargs,
+            )
+            return resp.choices[0].message.content or ""
+        except BadRequestError as e:
+            if not (json_mode and _is_json_failure(e)):
+                raise
+            last_error = e
+            salvaged = _failed_generation(e)
+            if salvaged:
+                try:
+                    extract_json(salvaged)
+                    return salvaged
+                except (json.JSONDecodeError, ValueError):
+                    pass
+    raise last_error  # every attempt failed to produce JSON
+
+
+def _error_body(e: Exception) -> dict:
+    body = getattr(e, "body", None) or {}
+    return body.get("error", body) if isinstance(body, dict) else {}
+
+
+def _is_json_failure(e: Exception) -> bool:
+    body = _error_body(e)
+    return (body.get("code") == "json_validate_failed"
+            or "failed to generate json" in str(e).lower())
+
+
+def _failed_generation(e: Exception) -> str:
+    return _error_body(e).get("failed_generation") or ""
 
 
 def extract_json(text: str) -> dict:

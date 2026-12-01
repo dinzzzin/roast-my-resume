@@ -1,0 +1,247 @@
+{
+ "01_weak_verbs": {
+  "file": "01_weak_verbs.pdf",
+  "note": "Job-description openers",
+  "bullets": [
+   {
+    "text": "Responsible for managing the Instagram account and posting 4 times a week",
+    "expected": [
+     "weak_verb"
+    ]
+   },
+   {
+    "text": "Helped the analytics team clean 20K rows of campaign data in Excel",
+    "expected": [
+     "weak_verb"
+    ]
+   },
+   {
+    "text": "Worked on a pricing survey that reached 300 customers across 3 stores",
+    "expected": [
+     "weak_verb"
+    ]
+   },
+   {
+    "text": "Assisted with shelving and checkout for about 200 visitors per day",
+    "expected": [
+     "weak_verb"
+    ]
+   },
+   {
+    "text": "Redesigned the study-room booking sheet, cutting double bookings 60%",
+    "expected": []
+   }
+  ],
+  "resume_level": []
+ },
+ "02_no_metrics": {
+  "file": "02_no_metrics.pdf",
+  "note": "Real actions, zero numbers",
+  "bullets": [
+   {
+    "text": "Built a dashboard tracking patient appointment no-shows for the clinic team",
+    "expected": [
+     "no_metrics"
+    ]
+   },
+   {
+    "text": "Analyzed survey responses to identify the main drivers of patient churn",
+    "expected": [
+     "no_metrics"
+    ]
+   },
+   {
+    "text": "Automated the weekly operations report with Python and SQL scripts",
+    "expected": [
+     "no_metrics"
+    ]
+   },
+   {
+    "text": "Presented findings to the operations director and two clinic managers",
+    "expected": []
+   }
+  ],
+  "resume_level": []
+ },
+ "03_vague_language": {
+  "file": "03_vague_language.pdf",
+  "note": "Buzzwords and uncounted quantities",
+  "bullets": [
+   {
+    "text": "Delivered various analyses for several clients in a fast-paced environment",
+    "expected": [
+     "vague_language",
+     "no_metrics"
+    ]
+   },
+   {
+    "text": "Created multiple reports and dashboards using many different BI tools",
+    "expected": [
+     "vague_language",
+     "no_metrics"
+    ]
+   },
+   {
+    "text": "Led a 5-person team to rebuild the client KPI model in 6 weeks",
+    "expected": []
+   }
+  ],
+  "resume_level": []
+ },
+ "04_too_long": {
+  "file": "04_too_long.pdf",
+  "note": "Three- and four-line bullets",
+  "bullets": [
+   {
+    "text": "Analyzed shipment delay data from 12 regional warehouses using SQL, Python and Tableau, identified that carrier handoffs rather than weather caused most late deliveries, built a weekly monitoring dashboard for the operations leadership team, and recommended a new carrier scorecard that was adopted in Q3 2024",
+    "expected": [
+     "too_long"
+    ]
+   },
+   {
+    "text": "Coordinated with procurement, finance and three regional managers to redesign the vendor onboarding process, documented every step in a shared playbook, trained 15 new coordinators on the workflow, and reduced average onboarding time from 21 days to 9 days across all regions while keeping compliance checks intact for audit",
+    "expected": [
+     "too_long"
+    ]
+   },
+   {
+    "text": "Cut fuel spend 8% by rerouting 40 weekly trips with a routing model",
+    "expected": []
+   }
+  ],
+  "resume_level": []
+ },
+ "05_crammed_mechanics": {
+  "file": "05_crammed_mechanics.pdf",
+  "note": "Two achievements per bullet, capital after semicolon",
+  "bullets": [
+   {
+    "text": "Built a logistic model scoring 8K small-business loans; Presented it to the credit committee",
+    "expected": [
+     "crammed",
+     "mechanics"
+    ]
+   },
+   {
+    "text": "Cleaned 3 years of default data in SQL; documented the pipeline for the next analyst",
+    "expected": [
+     "crammed"
+    ]
+   },
+   {
+    "text": "Reduced manual review queue 25% by flagging low-risk renewals",
+    "expected": []
+   }
+  ],
+  "resume_level": []
+ },
+ "06_repeated_opener": {
+  "file": "06_repeated_opener.pdf",
+  "note": "Same opening verb four times",
+  "bullets": [
+   {
+    "text": "Built a churn model for a telecom dataset with 7K customers in Python",
+    "expected": []
+   },
+   {
+    "text": "Built a Tableau dashboard of NYC 311 complaints across 5 boroughs",
+    "expected": []
+   },
+   {
+    "text": "Built a SQL pipeline joining 4 public transit datasets for analysis",
+    "expected": []
+   },
+   {
+    "text": "Built a sentiment classifier on 10K product reviews with 86% accuracy",
+    "expected": []
+   }
+  ],
+  "resume_level": [
+   "repeated_opener"
+  ]
+ },
+ "07_two_column": {
+  "file": "07_two_column.pdf",
+  "note": "Experience left, skills right",
+  "bullets": [
+   {
+    "text": "Helped with email campaigns",
+    "expected": [
+     "weak_verb",
+     "no_metrics",
+     "too_short"
+    ]
+   },
+   {
+    "text": "Ran 6 subject-line tests lifting open rate 3 points",
+    "expected": []
+   },
+   {
+    "text": "Responsible for social media posting",
+    "expected": [
+     "weak_verb",
+     "no_metrics",
+     "too_short"
+    ]
+   }
+  ],
+  "resume_level": []
+ },
+ "08_no_bullet_symbols": {
+  "file": "08_no_bullet_symbols.pdf",
+  "note": "Plain sentences, no bullet glyphs",
+  "bullets": [
+   {
+    "text": "Was responsible for opening the store and handling various tasks.",
+    "expected": [
+     "weak_verb",
+     "vague_language",
+     "no_metrics"
+    ]
+   },
+   {
+    "text": "Trained 8 new baristas and cut average order time by 40 seconds.",
+    "expected": []
+   }
+  ],
+  "resume_level": []
+ },
+ "09_control_analyst": {
+  "file": "09_control_analyst.pdf",
+  "note": "Strong control: should produce no findings",
+  "bullets": [
+   {
+    "text": "Cut monthly reporting time 30 hours by automating 12 SQL reports",
+    "expected": []
+   },
+   {
+    "text": "Found that onboarding emails drove 18% of trial conversions",
+    "expected": []
+   },
+   {
+    "text": "Designed an A/B test on pricing copy that lifted upgrades 4%",
+    "expected": []
+   }
+  ],
+  "resume_level": []
+ },
+ "10_control_product": {
+  "file": "10_control_product.pdf",
+  "note": "Strong control: should produce no findings",
+  "bullets": [
+   {
+    "text": "Prioritized the onboarding backlog from 30 user interviews and funnel data",
+    "expected": []
+   },
+   {
+    "text": "Launched a streak feature that raised 30-day retention 6 points",
+    "expected": []
+   },
+   {
+    "text": "Presented quarterly churn drivers to the CEO and 3 product leads",
+    "expected": []
+   }
+  ],
+  "resume_level": []
+ }
+}

@@ -10,9 +10,15 @@ MAX_ATTEMPTS = 3
 SYSTEM = {
     "code": ("You are a precise senior Python engineer. Refactor the given function to fix the "
              "stated problems while preserving behavior. Return complete, valid Python."),
-    "resume": ("You are a professional resume editor. Rewrite the bullet with a strong action "
-               "verb, concrete scope, and a measurable result. Never invent specific numbers — "
-               "use a bracketed placeholder like [X%] when the original has no figure. "
+    "resume": ("You are a professional resume editor. Rewrite the bullet with a strong, accurate "
+               "action verb and tighter wording. Do not add outcomes, scope, roles, or "
+               "responsibilities that aren't in the original: no leadership verbs (Led, "
+               "Managed, Directed, Owned) unless the original claims leadership, no added reach "
+               "(nationwide, global, cross-functional), and no result the original does not "
+               "mention. Never invent specific numbers. If the original has no result, you may end "
+               "with a neutral placeholder the person fills in, like \"resulting in [result]\", "
+               "but never name what improved (not \"boosting engagement by [X%]\"). "
+               "Guideline examples show style only; never copy their facts. "
                "Keep it under 30 words."),
 }
 

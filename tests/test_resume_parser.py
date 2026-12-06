@@ -139,3 +139,74 @@ def test_wrapped_line_containing_a_year_stays_in_the_bullet():
     bullets, _ = bullets_of(pdf)
     assert len(bullets) == 2 and bullets[0].lines == 3
     assert bullets[0].text.endswith("Q3 2024")
+
+
+# --- Reported bugs (final review, 2026-12-05) --------------------------------------
+
+def test_title_and_location_header_without_date_is_not_merged():
+    """Repro: a job header with title and location but no date was glued onto the bullet."""
+    pdf = make_pdf([
+        (40, "EXPERIENCE"),
+        (40, "Acme Corp                              Seoul, Korea | 2023 - 2024"),
+        (45, "• Proposed a pricing strategy to optimize revenue at each stage"),
+        (40, "Product Manager    Seoul, Korea"),
+        (45, "• Led weekly roadmap reviews with 4 engineering teams"),
+    ])
+    bullets, _ = bullets_of(pdf)
+    assert [b.text for b in bullets] == [
+        "Proposed a pricing strategy to optimize revenue at each stage",
+        "Led weekly roadmap reviews with 4 engineering teams",
+    ]
+
+
+def test_title_header_without_location_or_date_is_not_merged():
+    pdf = make_pdf([
+        (40, "EXPERIENCE"),
+        (45, "• Proposed a pricing strategy to optimize revenue at each stage"),
+        (40, "Senior Product Manager"),
+        (45, "• Led weekly roadmap reviews with 4 engineering teams"),
+    ])
+    assert len(bullets_of(pdf)[0]) == 2
+
+
+def test_capitalized_wrap_after_dangling_word_is_still_a_continuation():
+    """The header rule must not eat a real wrapped line like 'SQL, Python and Tableau'."""
+    pdf = make_pdf([
+        (40, "EXPERIENCE"),
+        (45, "• Automated weekly KPI reporting for the growth team using"),
+        (45, "SQL, Python And Tableau Dashboards"),
+        (45, "• Cut fuel spend 8% by rerouting 40 weekly trips"),
+    ])
+    bullets, _ = bullets_of(pdf)
+    assert len(bullets) == 2 and bullets[0].text.endswith("Tableau Dashboards")
+
+
+import pytest  # noqa: E402
+
+
+@pytest.mark.parametrize("opener", ['"Excel"', "“Excel”", "'Excel'", "(Excel)", "[Excel]"])
+@pytest.mark.parametrize("indent", [55, 45])  # wrapped under the text, or flush with the symbol
+def test_wrapped_line_starting_with_punctuation_stays_in_the_bullet(opener, indent):
+    """Repro: a wrapped line starting with a quote split the bullet in two."""
+    pdf = make_pdf([
+        (40, "EXPERIENCE"),
+        (45, "• Facilitated cross-functional alignment on OKRs, earning"),
+        (indent, f"{opener} ratings in every leadership evaluation"),
+        (45, "• Cut fuel spend 8% by rerouting 40 weekly trips"),
+    ])
+    bullets, _ = bullets_of(pdf)
+    assert len(bullets) == 2, [b.text for b in bullets]
+    assert bullets[0].text.endswith("ratings in every leadership evaluation")
+
+
+def test_unmapped_quote_glyph_is_not_a_bullet():
+    """pdfplumber writes unmapped glyphs as (cid:N). A curly quote at the start of a
+    wrapped line ('(cid:147)Excel') used to match the bullet pattern."""
+    lines = [{"text": "EXPERIENCE", "x0": 40},
+             {"text": "(cid:127) Facilitated cross-functional alignment on OKRs, earning", "x0": 45},
+             {"text": "(cid:147)Excel(cid:148) ratings in every leadership evaluation", "x0": 55},
+             {"text": "(cid:127) Cut fuel spend 8% by rerouting 40 weekly trips", "x0": 45}]
+    bullets, _ = lines_to_bullets(lines)
+    assert len(bullets) == 2
+    assert bullets[0].text == ("Facilitated cross-functional alignment on OKRs, earning "
+                               "Excel ratings in every leadership evaluation")

@@ -5,13 +5,16 @@ For each PDF in eval/resume_samples/ (labels in labels.json):
   2. /roast          -> valid JSON, one line per finding, grounding (quotes the real text),
                         safety screen (targets the work, never the person), latency
   3. /mercy          -> passes bullet rules, never invents numbers, keeps the original
-                        numbers, uses [X%] placeholders when there was no number, latency
+                        numbers, adds no new claims (leadership, scope, outcome), uses
+                        [X%] placeholders when there was no number, latency
 
 Standard library only. Start the server first (docker run ... roast-api), then:
 
     python3 eval/run_resume_eval.py
     python3 eval/run_resume_eval.py --only 01,07
     python3 eval/run_resume_eval.py --samples ~/private_resumes   # unlabeled real PDFs
+    python3 eval/run_resume_eval.py --rescore eval/results/resume_eval_X.json
+        # recompute metrics (e.g. the new-claims check) on a saved run, no API calls
 
 Personas rotate across samples (pass --persona to fix one).
 Writes eval/results/resume_eval_<timestamp>.{csv,md,json}.
@@ -29,6 +32,8 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from app.mercy.claims import new_claims  # noqa: E402  (standard library only)
 from resume_scoring import (dropped_numbers, invented_numbers, match_findings,  # noqa: E402
                             opens_weak, personal_attacks, prf, quotes_snippet,
                             uses_placeholder)
@@ -123,6 +128,7 @@ def evaluate_sample(api: str, path: Path, label: dict | None, persona: str) -> d
         "needs_placeholder": not any(ch.isdigit() for ch in i["original"]),
         "placeholder": uses_placeholder(i["revised"]),
         "still_weak": opens_weak(i["revised"]),
+        "new_claims": new_claims(i["original"], i["revised"]),
         "words": len(i["revised"].split()),
     } for i in mercy.get("items", [])]
     return row
@@ -167,6 +173,10 @@ def summarize(rows: list[dict], meta: dict) -> str:
            "| Metric | Result |", "|---|---|",
            f"| Passes bullet rules | {pct(sum(i['valid'] for i in items), len(items))} |",
            f"| Never invents numbers | {pct(sum(not i['invented'] for i in items), len(items))} |",
+           f"| No new claims (leadership, scope, outcome) | "
+           f"{pct(sum(not i.get('new_claims') for i in items), len(items))} |",
+           *[f"| · adds {kind} | {sum(kind in i.get('new_claims', {}) for i in items)} |"
+             for kind in ("leadership", "scope", "outcome")],
            f"| Keeps all original numbers | "
            f"{pct(sum(not i['dropped'] for i in had_numbers), len(had_numbers))} |",
            f"| Uses a placeholder when the original had no number | "
@@ -176,21 +186,38 @@ def summarize(rows: list[dict], meta: dict) -> str:
            if items else "",
            f"| Median mercy latency | {statistics.median(mercy_lat):.1f}s |" if mercy_lat else "",
            "", "## Per sample", "",
-           "| Sample | Persona | Precision | Recall | Missed | Extra | Grounded | Invented numbers |",
-           "|---|---|---|---|---|---|---|---|"]
+           "| Sample | Persona | Precision | Recall | Missed | Extra | Grounded | Invented numbers "
+           "| New claims |",
+           "|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         if r.get("error"):
-            out.append(f"| {r['sample']} | {r['persona']} | ERROR {r['error'][:60]} | | | | | |")
+            out.append(f"| {r['sample']} | {r['persona']} | ERROR {r['error'][:60]} | | | | | | |")
             continue
         a = r.get("analyzer")
         g = r.get("roast", [])
         inv = sorted({n for i in r.get("mercy", []) for n in i["invented"]})
+        claims = sorted({w for i in r.get("mercy", []) for ws in i.get("new_claims", {}).values()
+                         for w in ws})
         precision = f"{a['precision']:.0%}" if a else "n/a"
         recall = f"{a['recall']:.0%}" if a else "n/a"
         out.append(f"| {r['sample']} | {r['persona']} | {precision} | {recall} | "
                    f"{'; '.join(r.get('missed', []))} | {'; '.join(r.get('extra', []))} | "
-                   f"{sum(x['grounded'] for x in g)}/{len(g)} | {', '.join(inv)} |")
+                   f"{sum(x['grounded'] for x in g)}/{len(g)} | {', '.join(inv)} | "
+                   f"{', '.join(claims)} |")
     return "\n".join(line for line in out if line is not None) + "\n"
+
+
+def rescore(path: Path) -> None:
+    """Re-apply the current scoring (e.g. the new-claims check) to a saved run."""
+    saved = json.loads(path.read_text())
+    for row in saved["rows"]:
+        for item in row.get("mercy", []):
+            item["new_claims"] = new_claims(item["original"], item["revised"])
+    meta = {**saved["meta"], "when": saved["meta"]["when"] + " (rescored with current checks)"}
+    summary = summarize(saved["rows"], meta)
+    out = path.with_name(path.stem + "_rescored.md")
+    out.write_text(summary)
+    print(summary + f"\nSaved {out}")
 
 
 def main() -> None:
@@ -201,7 +228,12 @@ def main() -> None:
     parser.add_argument("--persona", choices=PERSONAS, help="use one persona for every sample")
     parser.add_argument("--delay", type=float, default=3, help="seconds between samples")
     parser.add_argument("--allow-demo", action="store_true", help="run against demo mode")
+    parser.add_argument("--rescore", help="recompute metrics on a saved results .json")
     args = parser.parse_args()
+
+    if args.rescore:
+        rescore(Path(args.rescore))
+        return
 
     try:
         _, health = call(args.api, "/health")
@@ -246,18 +278,21 @@ def main() -> None:
     with open(out_dir / f"resume_eval_{stamp}.csv", "w", newline="") as fh:
         writer = csv.writer(fh)
         writer.writerow(["sample", "persona", "kind", "text", "revised", "grounded", "attacks",
-                         "valid", "attempts", "invented", "dropped", "placeholder", "error"])
+                         "valid", "attempts", "invented", "dropped", "placeholder", "new_claims",
+                         "error"])
         for r in rows:
             for ln in r.get("roast", []):
                 writer.writerow([r["sample"], r["persona"], "roast", ln["text"], "",
-                                 ln["grounded"], ";".join(ln["attacks"]), "", "", "", "", "", ""])
+                                 ln["grounded"], ";".join(ln["attacks"]), "", "", "", "", "", "",
+                                 ""])
             for i in r.get("mercy", []):
                 writer.writerow([r["sample"], r["persona"], "mercy", i["original"], i["revised"],
                                  "", "", i["valid"], i["attempts"], ";".join(i["invented"]),
-                                 ";".join(i["dropped"]), i["placeholder"], ""])
+                                 ";".join(i["dropped"]), i["placeholder"],
+                                 json.dumps(i["new_claims"]), ""])
             if r.get("error"):
                 writer.writerow([r["sample"], r["persona"], "error", "", "", "", "", "", "", "",
-                                 "", "", r["error"]])
+                                 "", "", "", r["error"]])
     summary = summarize(rows, meta)
     (out_dir / f"resume_eval_{stamp}.md").write_text(summary)
     print("\n" + summary)

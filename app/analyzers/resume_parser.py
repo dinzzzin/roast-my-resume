@@ -18,8 +18,17 @@ from app.schemas import AnalysisResult, Finding
 
 # --- Bullet and section detection -------------------------------------------------
 
-# "(cid:N)" is what pdfplumber emits when a font's bullet glyph has no unicode mapping.
-BULLET_RE = re.compile(r"^\s*(?:[•●▪◦■►▸‣⁃○∙·\-\*–]|\(cid:\d+\))\s*(.*)")
+# "(cid:N)" is what pdfplumber emits when a glyph has no unicode mapping. For a bullet
+# it is followed by a space; an unmapped curly quote ("(cid:147)Excel") is not, so the
+# ASCII-ish symbols and cid tokens need whitespace after them to count as bullets.
+BULLET_RE = re.compile(r"^\s*(?:[•●▪◦■►▸‣⁃○∙·]\s*|(?:[\-\*–]|\(cid:\d+\))\s+)(.*)")
+CID_RE = re.compile(r"\(cid:\d+\)")
+# A wrapped line can start with a quote or bracket; a new bullet or header never does.
+OPENING_PUNCT = ('"', "“", "”", "'", "‘", "’", "(", "[", "{", "(cid:")
+# Words a sentence can't end on: if the bullet so far ends with one, the next line continues it.
+DANGLING = {"and", "or", "with", "using", "of", "the", "a", "an", "to", "in", "for", "by",
+            "on", "at", "from", "into", "via", "across", "including", "earning", "as"}
+LOCATION_RE = re.compile(r"(?:\b[A-Z][A-Za-z.]+(?: [A-Z][A-Za-z.]+)*, ?[A-Z][A-Za-z.]+|\bRemote)\s*$")
 
 SECTION_ALIASES = {
     "experience": ["experience", "work experience", "professional experience",
@@ -142,6 +151,24 @@ def _looks_like_entry_header(text: str) -> bool:
     return bool(dates) and dates[-1].end() >= len(text.rstrip()) * 0.6
 
 
+def _looks_like_role_header(text: str) -> bool:
+    """A title/company/location line with no date: "Product Manager    Seoul, Korea"."""
+    words = text.split()
+    if not words or not text[:1].isupper() or text.rstrip().endswith((".", ",", ";")):
+        return False
+    if len(words) > 10:
+        return False
+    if LOCATION_RE.search(text):
+        return True
+    capitalized = sum(w[:1].isupper() or not w[:1].isalpha() for w in words)
+    return len(words) >= 2 and capitalized / len(words) >= 0.75
+
+
+def _ends_mid_sentence(text: str) -> bool:
+    last = text.rstrip().split()[-1].lower() if text.strip() else ""
+    return text.rstrip().endswith((",", ";", ":", "-", "–", "&")) or last in DANGLING
+
+
 def lines_to_bullets(lines: list[dict]) -> tuple[list[Bullet], set[str]]:
     """Group lines into bullets, tagging each with its section.
 
@@ -164,6 +191,10 @@ def lines_to_bullets(lines: list[dict]) -> tuple[list[Bullet], set[str]]:
             sections_seen.add(sec)
             continue
         m = BULLET_RE.match(text)
+        if current is not None and not m and text.startswith(OPENING_PUNCT):
+            current.text += " " + text
+            current.lines += 1
+            continue
         if m and len(m.group(1).split()) >= 2:
             current = Bullet(text=m.group(1).strip(), section=section, lines=1)
             current_x0 = x0
@@ -171,6 +202,12 @@ def lines_to_bullets(lines: list[dict]) -> tuple[list[Bullet], set[str]]:
             continue
         indented = has_symbols and current is not None and x0 > current_x0 + 2
         if _looks_like_entry_header(text) and not indented:
+            current = None
+            continue
+        # Title/location line with no date, at the margin, after a bullet that could
+        # have ended: a new entry, not a wrapped line.
+        if (current is not None and not indented and _looks_like_role_header(text)
+                and not _ends_mid_sentence(current.text)):
             current = None
             continue
         if current is not None and _is_continuation(current, text, x0, current_x0, has_symbols):
@@ -184,6 +221,8 @@ def lines_to_bullets(lines: list[dict]) -> tuple[list[Bullet], set[str]]:
             bullets.append(current)
             continue
         current = None
+    for b in bullets:  # unmapped glyphs (curly quotes etc.) would clutter the snippet
+        b.text = re.sub(r"\s{2,}", " ", CID_RE.sub("", b.text)).strip()
     return bullets, sections_seen
 
 

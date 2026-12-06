@@ -3,6 +3,7 @@ import ast
 import re
 
 from app.analyzers.resume_parser import check_bullet
+from app.mercy.claims import describe, new_claims
 
 NUMBER_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
 PLACEHOLDER_RE = re.compile(r"\[[^\]]*\]")
@@ -22,8 +23,9 @@ def _numbers(text: str) -> set[str]:
 
 
 def validate_bullet(text: str, original: str = "") -> tuple[bool, str]:
-    """Bullet rules, plus (when the original is given) the numbers rule: a rewrite may
-    not add a figure the original never had, and may not drop one it did have."""
+    """Bullet rules, plus (when the original is given) the truthfulness rules: a rewrite
+    may not add a figure the original never had, drop one it did have, or add a
+    leadership, scope, or outcome claim the original does not make."""
     problems = [i[3] for i in check_bullet(text)
                 if i[0] in {"weak_verb", "too_long", "too_short"}]
     if original:
@@ -34,4 +36,7 @@ def validate_bullet(text: str, original: str = "") -> tuple[bool, str]:
                             "original; use a placeholder like [X%] instead")
         if dropped:
             problems.append(f"dropped the original numbers {', '.join(dropped)}; keep them")
+        claims = new_claims(original, text)
+        if claims:
+            problems.append(describe(claims))
     return (not problems), "; ".join(problems)

@@ -73,8 +73,15 @@ also work: set `LLM_PROVIDER` in `.env`.
 
 ## Try it
 
-The flow is always **analyze → roast → mercy**: the analysis output is the input to the
-other two.
+**Easiest way, in the browser:** open http://localhost:8000/docs, expand
+**`POST /try/resume`** under *Start here*, click **Try it out**, choose a PDF resume (or
+`eval/resume_samples/01_weak_verbs.pdf` from this repo), pick a persona from the dropdown,
+and click **Execute**. One response returns the findings, the roast and, if you set
+`include_mercy` to true, the validated rewrites. **`POST /try/code`** does the same for
+pasted Python code; its example body works as is.
+
+**Step by step:** the flow is **analyze → roast → mercy**, and the analysis output is the
+input to the other two.
 
 **In the browser:** in `/docs`, run `POST /analyze/code` with
 `{"code": "<paste a Python function>"}`, copy the response, then paste it into
@@ -118,6 +125,8 @@ Example roast of `data/samples/bad_code.py` (live mode):
 |---|---|---|---|
 | GET | `/health` | Status, mode (live/demo), provider and model | No |
 | GET | `/personas` | The three reviewer personas | No |
+| POST | `/try/resume` | **One step:** upload a PDF and pick a persona; returns findings, roast and optional rewrites | Yes |
+| POST | `/try/code` | **One step:** paste Python (or a repo URL) and pick a persona; same response | Yes |
 | POST | `/analyze/code` | Metrics and findings for pasted Python (`code`) or a public GitHub repo (`repo_url`) | No |
 | POST | `/analyze/resume` | Upload a PDF; bullet-level findings by resume section | No |
 | POST | `/roast` | An analysis plus a persona; one grounded roast line per finding | Yes |

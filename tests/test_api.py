@@ -113,3 +113,39 @@ def test_demo_roast_with_empty_detail_uses_metric():
         {"id": "f1", "location": "a.py:1-2", "metric": "nesting_depth", "value": 5, "severity": 0.9}]}
     text = client.post("/roast", json={"analysis": analysis, "persona": "gordon_ramsay"}).json()["roast"][0]["text"]
     assert "nesting depth" in text and "This is ." not in text
+
+
+def _pdf(lines):
+    from reportlab.pdfgen import canvas
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf)
+    for i, line in enumerate(lines):
+        c.drawString(72, 750 - 20 * i, line)
+    c.save()
+    return buf.getvalue()
+
+
+def test_try_resume_one_step():
+    pdf = _pdf(["EXPERIENCE", "• Helped the team with things", "• Responsible for various tasks"])
+    r = client.post("/try/resume", files={"file": ("cv.pdf", pdf, "application/pdf")},
+                    data={"persona": "tired_senior_dev", "include_mercy": "true"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["analysis"]["findings"] and body["roast"]["persona"] == "tired_senior_dev"
+    assert len(body["mercy"]["items"]) >= 1
+
+
+def test_try_resume_rejects_bad_persona_and_non_pdf():
+    pdf = _pdf(["EXPERIENCE", "• Helped the team with things"])
+    assert client.post("/try/resume", files={"file": ("cv.pdf", pdf, "application/pdf")},
+                       data={"persona": "nobody"}).status_code == 422
+    assert client.post("/try/resume", files={"file": ("cv.txt", b"hi", "text/plain")}).status_code == 415
+
+
+def test_try_code_one_step_and_clean_code():
+    from app.schemas import TryCodeRequest
+    example = TryCodeRequest.model_json_schema()["examples"][0]
+    r = client.post("/try/code", json=example)
+    assert r.status_code == 200 and r.json()["roast"]["roast"] and r.json()["mercy"]["items"]
+    clean = client.post("/try/code", json={"code": "def add_numbers(first, second):\n    return first + second\n"}).json()
+    assert clean["roast"] is None and "nothing to roast" in clean["note"]

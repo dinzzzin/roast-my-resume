@@ -105,3 +105,33 @@ class Persona(BaseModel):
     id: str
     name: str
     description: str
+
+
+PersonaId = Literal["gordon_ramsay", "faang_recruiter", "tired_senior_dev"]
+
+
+class TryCodeRequest(BaseModel):
+    """One-step request: analyze, roast and (optionally) fix in a single call."""
+    model_config = ConfigDict(json_schema_extra={"examples": [{
+        "code": ("def process(d, flag):\n    r = []\n    for x in d:\n        if x is not None:\n"
+                 "            if flag:\n                for k in x['items']:\n                    if k > 0:\n"
+                 "                        r.append(k)\n    return r"),
+        "persona": "gordon_ramsay", "include_mercy": True}]})
+    code: Optional[str] = Field(None, description="Pasted Python source")
+    repo_url: Optional[str] = Field(None, description="Or a public GitHub repo URL")
+    persona: PersonaId = "gordon_ramsay"
+    include_mercy: bool = Field(False, description="Also return validated rewrites (slower)")
+
+    @model_validator(mode="after")
+    def one_source(self):
+        if not (self.code or self.repo_url):
+            raise ValueError("Provide either 'code' or 'repo_url'.")
+        return self
+
+
+class TryResponse(BaseModel):
+    analysis: AnalysisResult
+    roast: Optional[RoastResponse] = None
+    mercy: Optional[MercyResponse] = None
+    note: str = ""
+

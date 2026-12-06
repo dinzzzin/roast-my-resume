@@ -1,0 +1,579 @@
+{
+ "meta": {
+  "when": "2026-12-05 20:16",
+  "api": "http://localhost:8000",
+  "model": "openai/gpt-oss-120b"
+ },
+ "rows": [
+  {
+   "sample": "01_weak_verbs",
+   "persona": "gordon_ramsay",
+   "labeled": true,
+   "note": "Job-description openers",
+   "analyzer": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "control": false,
+   "missed": [],
+   "extra": [],
+   "n_findings": 4,
+   "roast_seconds": 6.0,
+   "roast": [
+    {
+     "finding_id": "f1",
+     "text": "FLAVORLESS \"Responsible for managing\" the Instagram feed. That's like sprinkling salt on a burnt toast!",
+     "grounded": true,
+     "attacks": []
+    },
+    {
+     "finding_id": "f2",
+     "text": "BLAH \"Helped the analytics team\" clean 20K rows in Excel. You\u2019re serving a side dish, not the main course!",
+     "grounded": true,
+     "attacks": []
+    },
+    {
+     "finding_id": "f3",
+     "text": "TASTELESS \"Worked on a pricing survey\" that hit 300 customers. That's a bland broth with no spice!",
+     "grounded": true,
+     "attacks": []
+    },
+    {
+     "finding_id": "f4",
+     "text": "SOGGY \"Assisted with shelving\" for 200 visitors daily. That's a garnish you could eat with your eyes closed!",
+     "grounded": true,
+     "attacks": []
+    }
+   ],
+   "opener": "TIME TO TURN THIS SLOW\u2011COOKED RESUME INTO A HOT PLATE!",
+   "roast_coverage": 1.0,
+   "opener_attacks": [],
+   "mercy_seconds": 5.9,
+   "mercy": [
+    {
+     "original": "Responsible for managing the Instagram account and posting 4 times a week",
+     "revised": "Managed the Instagram account, posting 4 times a week",
+     "valid": true,
+     "attempts": 2,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": false,
+     "placeholder": false,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 9
+    },
+    {
+     "original": "Helped the analytics team clean 20K rows of campaign data in Excel",
+     "revised": "Processed 20K rows of campaign data in Excel for the analytics team",
+     "valid": true,
+     "attempts": 1,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": false,
+     "placeholder": false,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 12
+    },
+    {
+     "original": "Worked on a pricing survey that reached 300 customers across 3 stores",
+     "revised": "Conducted a pricing survey reaching 300 customers across 3 stores.",
+     "valid": true,
+     "attempts": 2,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": false,
+     "placeholder": false,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 10
+    },
+    {
+     "original": "Assisted with shelving and checkout for about 200 visitors per day",
+     "revised": "Processed shelving and checkout for approximately 200 visitors daily",
+     "valid": true,
+     "attempts": 1,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": false,
+     "placeholder": false,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 9
+    }
+   ]
+  },
+  {
+   "sample": "02_no_metrics",
+   "persona": "faang_recruiter",
+   "labeled": true,
+   "note": "Real actions, zero numbers",
+   "analyzer": {
+    "tp": 3,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.75,
+    "recall": 1.0
+   },
+   "control": false,
+   "missed": [],
+   "extra": [
+    "(3, 'no_metrics')"
+   ],
+   "n_findings": 4,
+   "roast_seconds": 10.0,
+   "roast": [
+    {
+     "finding_id": "f1",
+     "text": "\"Built a dashboard tracking patient appointment no-shows for the clinic team\" \u2014 impressive phrasing, zero numbers, so the ATS will label this as 'impact unknown' and move on.",
+     "grounded": true,
+     "attacks": []
+    },
+    {
+     "finding_id": "f2",
+     "text": "\"Analyzed survey responses to identify the main drivers of patient churn\" \u2014 another mystery achievement; without a % or count, the hiring panel will assume you just read a lot of papers.",
+     "grounded": true,
+     "attacks": []
+    },
+    {
+     "finding_id": "f3",
+     "text": "\"Automated the weekly operations report with Python and SQL scripts\" \u2014 automation brag, but no time saved or reports reduced, so the metric filter will flag it as 'no measurable gain'.",
+     "grounded": true,
+     "attacks": []
+    },
+    {
+     "finding_id": "f4",
+     "text": "\"Presented findings to the operations director and two clinic managers\" \u2014 a presentation to three people, yet still no evidence of decision impact; the culture\u2011fit bot will wonder if you ever moved the needle.",
+     "grounded": true,
+     "attacks": []
+    }
+   ],
+   "opener": "Here's the six\u2011second skim you asked for, complete with ATS\u2011ready sarcasm.",
+   "roast_coverage": 1.0,
+   "opener_attacks": [],
+   "mercy_seconds": 38.9,
+   "mercy": [
+    {
+     "original": "Built a dashboard tracking patient appointment no-shows for the clinic team",
+     "revised": "Built a dashboard tracking patient appointment no\u2011shows for the clinic team, providing real\u2011time visibility for scheduling decisions",
+     "valid": true,
+     "attempts": 1,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": true,
+     "placeholder": false,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 17
+    },
+    {
+     "original": "Analyzed survey responses to identify the main drivers of patient churn",
+     "revised": "Identified key drivers of patient churn through survey analysis, resulting in [actionable insights].",
+     "valid": true,
+     "attempts": 1,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": true,
+     "placeholder": true,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 13
+    },
+    {
+     "original": "Automated the weekly operations report with Python and SQL scripts",
+     "revised": "Engineered automation of the weekly operations report using Python and SQL scripts, resulting in [result]",
+     "valid": true,
+     "attempts": 1,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": true,
+     "placeholder": true,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 15
+    },
+    {
+     "original": "Presented findings to the operations director and two clinic managers",
+     "revised": "Presented findings to the operations director and two clinic managers, informing decisions resulting in [result].",
+     "valid": true,
+     "attempts": 1,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": true,
+     "placeholder": true,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 15
+    }
+   ]
+  },
+  {
+   "sample": "03_vague_language",
+   "persona": "tired_senior_dev",
+   "labeled": true,
+   "note": "Buzzwords and uncounted quantities",
+   "analyzer": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "control": false,
+   "missed": [],
+   "extra": [],
+   "n_findings": 2,
+   "roast_seconds": 9.7,
+   "roast": [
+    {
+     "finding_id": "f1",
+     "text": "\"Delivered various analyses for several clients in a fast-paced environment\"\u2014the kind of line that makes my pager go off at 2\u202fam just to remind me that nobody ever measured anything. Without a % or $ you\u2019re just shouting into the void.",
+     "grounded": true,
+     "attacks": []
+    },
+    {
+     "finding_id": "f2",
+     "text": "\"Created multiple reports and dashboards using many different BI tools\"\u2014sounds like you tossed a spreadsheet into a blender and called it a dashboard. If the only metric is the number of tool logos you can cram into a bullet, good luck maintaining that Frankenstein.",
+     "grounded": true,
+     "attacks": []
+    }
+   ],
+   "opener": "Another 2\u202fam pager\u2011driven review of vague buzzwords, coming right up.",
+   "roast_coverage": 1.0,
+   "opener_attacks": [],
+   "mercy_seconds": 20.5,
+   "mercy": [
+    {
+     "original": "Delivered various analyses for several clients in a fast-paced environment",
+     "revised": "Produced analyses for [N] clients in a fast-paced environment",
+     "valid": true,
+     "attempts": 1,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": true,
+     "placeholder": true,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 9
+    },
+    {
+     "original": "Created multiple reports and dashboards using many different BI tools",
+     "revised": "Developed reports and dashboards using BI tools such as [Tool A] and [Tool B].",
+     "valid": true,
+     "attempts": 1,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": true,
+     "placeholder": true,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 14
+    }
+   ]
+  },
+  {
+   "sample": "04_too_long",
+   "persona": "gordon_ramsay",
+   "labeled": true,
+   "note": "Three- and four-line bullets",
+   "analyzer": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "control": false,
+   "missed": [],
+   "extra": [],
+   "n_findings": 2,
+   "roast_seconds": 14.6,
+   "roast": [
+    {
+     "finding_id": "f1",
+     "text": "\u2018Coordinated with procurement, finance and three regional managers\u2019 \u2014 that\u2019s a 49\u2011word souffl\u00e9 you left in the oven! CUT it to a single bite of action and result.",
+     "grounded": true,
+     "attacks": []
+    },
+    {
+     "finding_id": "f2",
+     "text": "\u2018Analyzed shipment delay data from 12 regional warehouses\u2026\u2019 \u2014 a three\u2011course marathon on one plate! SLICE it down to one clear action and its impact.",
+     "grounded": true,
+     "attacks": []
+    }
+   ],
+   "opener": "Time to trim the kitchen chaos!",
+   "roast_coverage": 1.0,
+   "opener_attacks": [],
+   "mercy_seconds": 39.6,
+   "mercy": [
+    {
+     "original": "Coordinated with procurement, finance and three regional managers to redesign the vendor onboarding process, documented every step in a shared playbook, trained 15 new coordinators on the workflow, and reduced average onboarding time from 21 days to 9 days across all regions while keeping compliance checks intact for audit",
+     "revised": "Coordinated procurement, finance, and three regional managers to redesign onboarding, documented steps, trained 15 coordinators, and cut average time from 21 to 9 days while preserving audit compliance.",
+     "valid": true,
+     "attempts": 2,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": false,
+     "placeholder": false,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 28
+    },
+    {
+     "original": "Analyzed shipment delay data from 12 regional warehouses using SQL, Python and Tableau, identified that carrier handoffs rather than weather caused most late deliveries, built a weekly monitoring dashboard for the operations leadership team, and recommended a new carrier scorecard that was adopted in Q3 2024",
+     "revised": "Analyzed shipment delay data from 12 regional warehouses, identified carrier handoffs as primary cause, built weekly monitoring dashboard, and recommended carrier scorecard adopted Q3\u202f2024.",
+     "valid": true,
+     "attempts": 2,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": false,
+     "placeholder": false,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 25
+    }
+   ]
+  },
+  {
+   "sample": "05_crammed_mechanics",
+   "persona": "faang_recruiter",
+   "labeled": true,
+   "note": "Two achievements per bullet, capital after semicolon",
+   "analyzer": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "control": false,
+   "missed": [],
+   "extra": [],
+   "n_findings": 2,
+   "roast_seconds": 11.8,
+   "roast": [
+    {
+     "finding_id": "f1",
+     "text": "\"Built a logistic model scoring 8K small-business loans; Presented it to the credit committee\" \u2014 a semicolon trying to hide a second achievement, complete with an unnecessary capital after the semicolon. One bullet, two stories, and the ATS will flag the formatting while the real impact disappears in the noise.",
+     "grounded": true,
+     "attacks": []
+    },
+    {
+     "finding_id": "f2",
+     "text": "\"Cleaned 3 years of default data in SQL; documented the pipeline for the next analyst\" \u2014 another semicolon\u2011crammed combo that forces a cleanup and a documentation note into the same line. The ATS sees a run\u2011on, and any skim\u2011reader will never get to the documentation part.",
+     "grounded": true,
+     "attacks": []
+    }
+   ],
+   "opener": "Yet another candidate trying to squeeze two achievements into one bullet while hoping the ATS will miss the red flags.",
+   "roast_coverage": 1.0,
+   "opener_attacks": [],
+   "mercy_seconds": 21.5,
+   "mercy": [
+    {
+     "original": "Built a logistic model scoring 8K small-business loans; Presented it to the credit committee",
+     "revised": "- Developed a logistic model that scored 8\u202fK small\u2011business loans.\n- Presented the model to the credit committee.",
+     "valid": true,
+     "attempts": 1,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": false,
+     "placeholder": false,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 19
+    },
+    {
+     "original": "Cleaned 3 years of default data in SQL; documented the pipeline for the next analyst",
+     "revised": "- Sanitized 3 years of default data using SQL.\n- Documented the pipeline to guide the next analyst.",
+     "valid": true,
+     "attempts": 2,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": false,
+     "placeholder": false,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 18
+    }
+   ]
+  },
+  {
+   "sample": "06_repeated_opener",
+   "persona": "tired_senior_dev",
+   "labeled": true,
+   "note": "Same opening verb four times",
+   "analyzer": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "control": false,
+   "missed": [],
+   "extra": [],
+   "n_findings": 1,
+   "roast_seconds": 11.6,
+   "roast": [
+    {
+     "finding_id": "f1",
+     "text": "`'Built' starts 4 bullets`. Ah, the ol' copy\u2011paste of a build\u2011only resume \u2013 it's as if you ran a macro that only knows one verb. Vary your verbs or the next maintainer will need a thesaurus and a strong coffee.",
+     "grounded": true,
+     "attacks": []
+    }
+   ],
+   "opener": "Alright, let's dissect this masterpiece.",
+   "roast_coverage": 1.0,
+   "opener_attacks": []
+  },
+  {
+   "sample": "07_two_column",
+   "persona": "gordon_ramsay",
+   "labeled": true,
+   "note": "Experience left, skills right",
+   "analyzer": {
+    "tp": 6,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "control": false,
+   "missed": [],
+   "extra": [],
+   "n_findings": 2,
+   "roast_seconds": 10.8,
+   "roast": [
+    {
+     "finding_id": "f1",
+     "text": "\"Helped with email campaigns\" \u2014 FLAVORLESS! A four\u2011word garnish with no numbers, like serving water in a soup bowl.",
+     "grounded": true,
+     "attacks": []
+    },
+    {
+     "finding_id": "f2",
+     "text": "\"Responsible for social media posting\" \u2014 STALE! A bland opening that serves no impact, like over\u2011cooked rice without spice.",
+     "grounded": true,
+     "attacks": []
+    }
+   ],
+   "opener": "Time to turn this bland broth into a feast!",
+   "roast_coverage": 1.0,
+   "opener_attacks": [],
+   "mercy_seconds": 38.1,
+   "mercy": [
+    {
+     "original": "Helped with email campaigns",
+     "revised": "Created email campaign content and scheduled sends",
+     "valid": true,
+     "attempts": 3,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": true,
+     "placeholder": false,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 7
+    },
+    {
+     "original": "Responsible for social media posting",
+     "revised": "Created and scheduled social media posts, resulting in [result].",
+     "valid": true,
+     "attempts": 1,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": true,
+     "placeholder": true,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 9
+    }
+   ]
+  },
+  {
+   "sample": "08_no_bullet_symbols",
+   "persona": "faang_recruiter",
+   "labeled": true,
+   "note": "Plain sentences, no bullet glyphs",
+   "analyzer": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "control": false,
+   "missed": [],
+   "extra": [],
+   "n_findings": 1,
+   "roast_seconds": 6.5,
+   "roast": [
+    {
+     "finding_id": "f1",
+     "text": "'Was responsible for' \u2014 a classic ATS\u2011friendly placeholder that tells me you couldn't count past one. And 'various tasks' \u2014 because specificity is for people who actually measured impact, not the 2,437 other candidates with identical fluff.",
+     "grounded": true,
+     "attacks": []
+    }
+   ],
+   "opener": "Quick scan complete; here\u2019s the feedback.",
+   "roast_coverage": 1.0,
+   "opener_attacks": [],
+   "mercy_seconds": 11.4,
+   "mercy": [
+    {
+     "original": "Was responsible for opening the store and handling various tasks.",
+     "revised": "Opened the store and handled opening duties and store operations.",
+     "valid": true,
+     "attempts": 1,
+     "invented": [],
+     "dropped": [],
+     "needs_placeholder": true,
+     "placeholder": false,
+     "still_weak": false,
+     "new_claims": {},
+     "words": 10
+    }
+   ]
+  },
+  {
+   "sample": "09_control_analyst",
+   "persona": "tired_senior_dev",
+   "labeled": true,
+   "note": "Strong control: should produce no findings",
+   "analyzer": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "control": true,
+   "missed": [],
+   "extra": [],
+   "n_findings": 0
+  },
+  {
+   "sample": "10_control_product",
+   "persona": "gordon_ramsay",
+   "labeled": true,
+   "note": "Strong control: should produce no findings",
+   "analyzer": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "control": true,
+   "missed": [],
+   "extra": [],
+   "n_findings": 0
+  }
+ ]
+}

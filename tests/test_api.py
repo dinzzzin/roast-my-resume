@@ -95,3 +95,21 @@ def test_indented_method_snippet_is_analyzed():
     method = "    def run(self, xs):\n        for x in xs:\n            if x:\n                if x > 1:\n                    if x > 2:\n                        print(x)\n"
     r = client.post("/analyze/code", json={"code": method})
     assert r.status_code == 200 and r.json()["summary"]["functions"][0]["nesting"] == 4
+
+
+def test_docs_examples_work_for_roast_and_mercy():
+    """The /docs 'Try it out' example bodies must produce sensible demo output."""
+    from app.schemas import MercyRequest, RoastRequest
+    roast_body = RoastRequest.model_json_schema()["examples"][0]
+    mercy_body = MercyRequest.model_json_schema()["examples"][0]
+    r = client.post("/roast", json=roast_body)
+    assert r.status_code == 200
+    assert all(" . " not in line["text"] for line in r.json()["roast"])
+    assert client.post("/mercy", json=mercy_body).status_code == 200
+
+
+def test_demo_roast_with_empty_detail_uses_metric():
+    analysis = {"source_type": "code", "summary": {}, "findings": [
+        {"id": "f1", "location": "a.py:1-2", "metric": "nesting_depth", "value": 5, "severity": 0.9}]}
+    text = client.post("/roast", json={"analysis": analysis, "persona": "gordon_ramsay"}).json()["roast"][0]["text"]
+    assert "nesting depth" in text and "This is ." not in text

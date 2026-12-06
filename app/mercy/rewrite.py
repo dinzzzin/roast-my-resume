@@ -85,7 +85,7 @@ def _demo_item(finding: Finding, source_type: str) -> MercyItem:
             if source_type == "code" else "[DEMO MODE] ")
     return MercyItem(finding_id=finding.id, original=finding.snippet,
                      revised=note + finding.snippet,
-                     explanation=f"Would fix: {finding.detail}", valid=True, attempts=0)
+                     explanation=f"Would fix: {finding.detail or finding.metric.replace('_', ' ')}", valid=True, attempts=0)
 
 
 def generate_mercy(analysis: AnalysisResult, finding_ids: list[str] | None = None) -> MercyResponse:

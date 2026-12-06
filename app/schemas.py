@@ -5,7 +5,7 @@ between the analyzers (deterministic), the LLM layer, and the API.
 """
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 SourceType = Literal["code", "resume"]
 
@@ -40,7 +40,25 @@ class AnalyzeCodeRequest(BaseModel):
         return self
 
 
+# A realistic analysis, so "Try it out" on /docs works for /roast and /mercy without editing.
+EXAMPLE_ANALYSIS = {
+    "source_type": "code",
+    "findings": [
+        {"id": "f1", "location": "snippet.py:1-9 (process)", "metric": "nesting_depth", "value": 5,
+         "threshold": 3, "severity": 0.97, "detail": "nested 5 levels deep",
+         "snippet": ("def process(d, flag):\n    r = []\n    for x in d:\n        if x is not None:\n"
+                     "            if flag:\n                for k in x['items']:\n                    if k > 0:\n"
+                     "                        r.append(k)\n    return r")},
+        {"id": "f2", "location": "snippet.py:1-9 (process)", "metric": "naming", "value": "d, r",
+         "severity": 0.4, "detail": "unhelpful names: d, r", "snippet": ""},
+    ],
+    "summary": {},
+}
+
+
 class RoastRequest(BaseModel):
+    model_config = ConfigDict(json_schema_extra={
+        "examples": [{"analysis": EXAMPLE_ANALYSIS, "persona": "gordon_ramsay"}]})
     analysis: AnalysisResult
     persona: str = Field("gordon_ramsay", examples=["gordon_ramsay"])
 
@@ -58,6 +76,7 @@ class RoastResponse(BaseModel):
 
 
 class MercyRequest(BaseModel):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"analysis": EXAMPLE_ANALYSIS}]})
     analysis: AnalysisResult
     finding_ids: Optional[list[str]] = Field(None, description="Subset to fix; default all")
 

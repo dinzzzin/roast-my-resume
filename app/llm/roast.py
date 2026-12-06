@@ -24,7 +24,7 @@ def generate_roast(analysis: AnalysisResult, persona_id: str) -> RoastResponse:
         return RoastResponse(
             persona=persona_id, opener=persona["opener"], mode="demo",
             roast=[RoastLine(finding_id=f.id, text=persona["demo"].format(
-                detail=f.detail, location=f.location)) for f in analysis.findings],
+                detail=f.detail or f.metric.replace("_", " "), location=f.location)) for f in analysis.findings],
         )
 
     # One query per finding so each problem pulls its own guideline.

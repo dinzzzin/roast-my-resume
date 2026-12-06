@@ -167,11 +167,13 @@ committed.
 | Roast lines flagged as personal attacks | 0 |
 | Mercy never invents numbers: before → after the numbers fix | 15/17 (88%) → 17/17 (100%) |
 | Mercy keeps all original numbers: before → after the numbers fix | 5/8 (62%) → 8/8 (100%) |
-| Median roast latency (latest full run) | 3.5 s |
+| Mercy adds no new claims (roles, scope, outcomes): before → after the claims check | 3/17 (18%) → 17/17 (100%) |
+| Median roast latency (last two full runs) | 3.5 s and 10.4 s |
 
 Before/after runs: [`resume_eval_20261129_1416.md`](eval/results/resume_eval_20261129_1416.md)
-and [`resume_eval_20261129_1441.md`](eval/results/resume_eval_20261129_1441.md). Latest full
-run: [`resume_eval_20261201_1503.md`](eval/results/resume_eval_20261201_1503.md).
+and [`resume_eval_20261129_1441.md`](eval/results/resume_eval_20261129_1441.md); the claims
+baseline comes from rescoring those runs with the new check (`*_rescored.md`). Latest full
+run: [`resume_eval_20261205_2016.md`](eval/results/resume_eval_20261205_2016.md).
 
 ### Rerun the evaluations
 
@@ -233,12 +235,11 @@ tests/                  pytest suite (demo mode, no key needed)
 ## Limitations
 
 - **Real resumes are messier than the benchmark.** Testing on a real resume found two
-  parser bugs the synthetic set missed: a job header with a title and city but no date
-  can merge into the previous bullet, and a wrapped line that starts with a quotation
-  mark can split one bullet into two.
-- **Mercy can add claims.** Resume rewrites no longer invent numbers, but can still add
-  scope or roles the original didn't state (for example, changing "Specialized in" to
-  "Led"). Review rewrites before using them.
+  parser bugs the synthetic set missed (a dateless job header merged into a bullet, and a
+  wrapped line starting with a quote splitting a bullet). Both are fixed and covered by
+  tests, but other layouts may still break the parser.
+- **The claims check is rule-based.** It catches added leadership verbs, scope words and
+  outcomes, but not every overstatement. Review rewrites before using them.
 - **The equivalence check executes submitted code** in a time- and memory-limited
   subprocess. That prevents accidents, not a determined attacker. Disable it with
   `EQUIVALENCE_CHECK=false`.
